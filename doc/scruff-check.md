@@ -148,6 +148,17 @@ object A:
   var d: String = null
 ```
 
+A comment on a line of its own covers the code that starts on the next line: that line, the lines after it indented deeper, and the lines inside a `(` or `[` opened there. So the comment keeps working after a parameter list is folded over several lines, and it covers the body of the definition too:
+
+```scala
+// scruff: ignore(no_default_param)
+class A(
+    x: Int = 1,
+    y: Int = 2,
+) extends B:
+  def f(z: Int = 3): Int = z
+```
+
 ### File-level
 
 To suppress lint errors in the whole file, write `scruff: file_ignore(...)` with the rules to turn off, or `scruff: noqa` to turn off every rule, preferably towards the top of the file:
