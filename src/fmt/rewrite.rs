@@ -585,7 +585,10 @@ pub(super) fn splice(
     };
     let mut edits = Vec::new();
     if parens {
-        edits.push((TextRange::empty(spliced.text_range().start()), "(".to_string()));
+        edits.push((
+            TextRange::empty(spliced.text_range().start()),
+            "(".to_string(),
+        ));
     }
     edits.push((range, replacement.to_string()));
     Some(edits)
@@ -850,7 +853,8 @@ pub(super) fn braces(tree: &Tree, node: SyntaxNode<'_>) -> Option<Vec<(TextRange
         line_start(close.text_range().start()),
         floor,
     ) || !lines_aligned(tree, open, close)
-        || (kind != SyntaxKind::ForExpression && !statements_share_width(node.non_trivia_children()))
+        || (kind != SyntaxKind::ForExpression
+            && !statements_share_width(node.non_trivia_children()))
     {
         return None;
     }
@@ -879,7 +883,13 @@ pub(super) fn braces(tree: &Tree, node: SyntaxNode<'_>) -> Option<Vec<(TextRange
             ":"
         }
         // `foo_+` ends in an operator too, but `foo_+:` is one name.
-        _ if template && before.text().chars().next_back().is_some_and(is_operator_char) => {
+        _ if template
+            && before
+                .text()
+                .chars()
+                .next_back()
+                .is_some_and(is_operator_char) =>
+        {
             return None;
         }
         // Scala 3 warns about `class A private:` as it does about
@@ -1278,8 +1288,24 @@ fn lines_aligned(tree: &Tree, open: SyntaxToken<'_>, close: SyntaxToken<'_>) -> 
     let opens_region = |token: SyntaxToken<'_>| {
         matches!(
             token.text(),
-            "{" | "=" | "=>" | "?=>" | "<-" | ":" | "with" | "if" | "then" | "else" | "while"
-                | "do" | "for" | "yield" | "match" | "try" | "catch" | "finally" | "return"
+            "{" | "="
+                | "=>"
+                | "?=>"
+                | "<-"
+                | ":"
+                | "with"
+                | "if"
+                | "then"
+                | "else"
+                | "while"
+                | "do"
+                | "for"
+                | "yield"
+                | "match"
+                | "try"
+                | "catch"
+                | "finally"
+                | "return"
                 | "throw"
         ) || token.text() == ")"
             && token.parent().is_some_and(|p| {
@@ -1298,7 +1324,9 @@ fn lines_aligned(tree: &Tree, open: SyntaxToken<'_>, close: SyntaxToken<'_>) -> 
     let mut token = next_code(open);
     while let Some(t) = token.filter(|t| *t != close) {
         let start = t.text_range().start();
-        let in_string = tree.verbatim_at(start).is_some_and(|v| v.range.start() < start);
+        let in_string = tree
+            .verbatim_at(start)
+            .is_some_and(|v| v.range.start() < start);
         if t.is_first_on_line() && !in_string && !matches!(t.text(), "}" | ")" | "]") {
             let indentation = t.indentation();
             if indentation.contains('\t') {

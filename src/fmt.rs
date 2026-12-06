@@ -2130,7 +2130,9 @@ impl<'t> Formatter<'t> {
                 // Never more than the style allows in a row.
                 always: rules.always.min(self.style.max_blank_lines_in_templates),
                 when_long: rules.when_long.min(self.style.max_blank_lines_in_templates),
-                after_long: rules.after_long.min(self.style.max_blank_lines_in_templates),
+                after_long: rules
+                    .after_long
+                    .min(self.style.max_blank_lines_in_templates),
                 binding: rules.binding,
                 min_breaks: self.style.long_statement_min_breaks,
             }
@@ -2874,7 +2876,10 @@ fn blank_rules_above<'t>(next: &SyntaxToken<'t>) -> Option<(SyntaxNode<'t>, Blan
     // A val, var or def may follow another with any number of blank lines,
     // unless it's long.
     let binding = || rules(usize::from(!is_binding(&previous)), 1);
-    let found = if statement.parent().is_some_and(|p| p.kind() != SyntaxKind::CompilationUnit) {
+    let found = if statement
+        .parent()
+        .is_some_and(|p| p.kind() != SyntaxKind::CompilationUnit)
+    {
         // In a body.
         match () {
             _ if is_template(&statement) => rules(1, 0),
@@ -2885,7 +2890,10 @@ fn blank_rules_above<'t>(next: &SyntaxToken<'t>) -> Option<(SyntaxNode<'t>, Blan
         match (previous.kind(), is_template(&statement)) {
             // A package clause without a body, except one more of them.
             (SyntaxKind::PackageClause, _) if previous.child_by_field_name("body").is_none() => {
-                rules(usize::from(statement.kind() != SyntaxKind::PackageClause), 0)
+                rules(
+                    usize::from(statement.kind() != SyntaxKind::PackageClause),
+                    0,
+                )
             }
             (SyntaxKind::ImportDeclaration, _)
                 if statement.kind() == SyntaxKind::ImportDeclaration =>
@@ -2912,7 +2920,9 @@ fn blank_rules_above<'t>(next: &SyntaxToken<'t>) -> Option<(SyntaxNode<'t>, Blan
 /// The column of the offset in its line, in characters.
 fn column_of(text: &str, offset: TextSize) -> usize {
     let before = &text[..usize::from(offset)];
-    before[before.rfind('\n').map_or(0, |i| i + 1)..].chars().count()
+    before[before.rfind('\n').map_or(0, |i| i + 1)..]
+        .chars()
+        .count()
 }
 
 /// Whether `token` is in a statement of a template: the body of a class,

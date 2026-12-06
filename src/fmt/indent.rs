@@ -669,7 +669,9 @@ fn container<'t>(
                     Frame::At(open.text_range().start(), close.text_range().end()),
                 )
             };
-            let after_chain = after_chains.binary_search(&open.text_range().start()).is_ok();
+            let after_chain = after_chains
+                .binary_search(&open.text_range().start())
+                .is_ok();
             let owner = (!after_chain)
                 .then(|| owner_frame(node, *open, continued))
                 .flatten();

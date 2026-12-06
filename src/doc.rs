@@ -130,7 +130,9 @@ pub enum Doc<'a> {
     BlankStart,
     /// Closes the frame of [`Doc::BlankLines`] with the same `id`, and adds
     /// the blank lines the statement needs. Prints nothing.
-    BlankEnd { id: u32 },
+    BlankEnd {
+        id: u32,
+    },
 }
 
 /// What of a [`Doc::StartsPast`] body must fit on its line.
@@ -317,7 +319,10 @@ impl<'a> Doc<'a> {
         fn walk(doc: &Doc<'_>, width: &mut usize) -> bool {
             match doc {
                 Doc::Nil | Doc::LineSuffix(_) | Doc::BreakParent | Doc::CountFrom => false,
-                Doc::BlankLines { .. } | Doc::BlankAnchor | Doc::BlankStart | Doc::BlankEnd { .. } => false,
+                Doc::BlankLines { .. }
+                | Doc::BlankAnchor
+                | Doc::BlankStart
+                | Doc::BlankEnd { .. } => false,
                 Doc::Text(text) => {
                     *width += self::width(text);
                     false
@@ -1029,7 +1034,9 @@ fn first_line_fits(doc: &Doc<'_>, room: isize) -> bool {
     fn walk(doc: &Doc<'_>, room: &mut isize) -> Option<bool> {
         let done = match doc {
             Doc::Nil | Doc::LineSuffix(_) | Doc::BreakParent | Doc::CountFrom => None,
-            Doc::BlankLines { .. } | Doc::BlankAnchor | Doc::BlankStart | Doc::BlankEnd { .. } => None,
+            Doc::BlankLines { .. } | Doc::BlankAnchor | Doc::BlankStart | Doc::BlankEnd { .. } => {
+                None
+            }
             Doc::Text(text) => {
                 *room -= width(text) as isize;
                 None
