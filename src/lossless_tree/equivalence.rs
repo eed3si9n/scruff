@@ -228,7 +228,9 @@ fn is_chain_parens(node: &SyntaxNode<'_>) -> bool {
 /// them for `*` to splice more than `b`.
 fn is_splice_parens(node: &SyntaxNode<'_>) -> bool {
     node.kind() == SyntaxKind::ParenthesizedExpression
-        && node.parent().is_some_and(|p| p.kind() == SyntaxKind::Vararg)
+        && node
+            .parent()
+            .is_some_and(|p| p.kind() == SyntaxKind::Vararg)
         && node.first_child_or_token().is_some_and(|c| c.text() == "(")
         && node.last_child_or_token().is_some_and(|c| c.text() == ")")
         && node.children().count() == 1
@@ -1284,7 +1286,10 @@ mod tests {
     #[test]
     fn backticks_around_a_symbolic_name_mean_nothing() {
         for (old, new) in [
-            ("object #:: {\n  val x = 1\n}\n", "object `#::`:\n  val x = 1\n"),
+            (
+                "object #:: {\n  val x = 1\n}\n",
+                "object `#::`:\n  val x = 1\n",
+            ),
             ("val y = a #:: b\n", "val y = a `#::` b\n"),
         ] {
             assert_eq!(check_equivalent(old, new), Ok(()), "{old}");
