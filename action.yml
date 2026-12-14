@@ -59,7 +59,7 @@ runs:
           Linux-ARM64)   platform=aarch64-pc-linux;      ext=tar.gz; exe=scruff ;;
           macOS-*)       platform=universal-apple-darwin; ext=tar.gz; exe=scruff ;;
           # Windows on ARM runs the x86_64 binary under emulation.
-          Windows-*)     platform=x86_64-pc-win32;       ext=zip;    exe=scruff.exe ;;
+          Windows-*)     platform=x86_64-pc-win32;       ext=tar.gz; exe=scruff.exe ;;
           *)
             echo "::error::scruff has no binary for $RUNNER_OS $RUNNER_ARCH"
             exit 1 ;;
@@ -121,8 +121,13 @@ runs:
         base="https://github.com/eed3si9n/scruff/releases/download/v$SCRUFF_VERSION"
         mkdir -p "$SCRUFF_DOWNLOADPATH"
         cd "$SCRUFF_DOWNLOADPATH"
-        curl -fsSL --retry 3 -o "$SCRUFF_ASSET" "$base/$SCRUFF_ASSET"
         curl -fsSL --retry 3 -o SHA256SUMS "$base/SHA256SUMS"
+        # Releases before the Windows tarball shipped only a zip.
+        if [[ "$RUNNER_OS" == "Windows" ]] &&
+          ! awk -v f="$SCRUFF_ASSET" '$2 == f { found = 1 } END { exit !found }' SHA256SUMS; then
+          SCRUFF_ASSET="${SCRUFF_ASSET%.tar.gz}.zip"
+        fi
+        curl -fsSL --retry 3 -o "$SCRUFF_ASSET" "$base/$SCRUFF_ASSET"
 
         # Check the archive against the release's SHA256SUMS.
         expected=$(awk -v f="$SCRUFF_ASSET" '$2 == f { print $1 }' SHA256SUMS)
@@ -136,8 +141,10 @@ runs:
           exit 1
         fi
 
-        if [[ "$SCRUFF_ASSET" == *.zip ]]; then
-          unzip -o -q "$SCRUFF_ASSET" -d "$SCRUFF_TOOLPATH"
+        # The runner image has no unzip; Windows' own bsdtar reads both zip and tar.gz.
+        if [[ "$RUNNER_OS" == "Windows" ]]; then
+          TAR="$SYSTEMROOT/System32/tar.exe"
+          "$TAR" xf "$SCRUFF_ASSET" -C "$(cygpath -w "$SCRUFF_TOOLPATH")"
         else
           tar xzf "$SCRUFF_ASSET" -C "$SCRUFF_TOOLPATH"
         fi

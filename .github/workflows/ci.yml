@@ -166,22 +166,23 @@ jobs:
         run: |
           name=scruff-${{ matrix.name }}-$VERSION
           mkdir "$name"
+          cp LICENSE "$name/"
           if [[ "${{ runner.os }}" == "Windows" ]]; then
             cp target/${{ matrix.target }}/release/scruff.exe "$name/"
-            cp LICENSE "$name/"
+            "$SYSTEMROOT/System32/tar.exe" czf "$name.tar.gz" "$name"
+            # The zip is kept for the sbt plugin and older clients.
             7z a "$name.zip" "$name"
-            echo "ASSET=$name.zip" >> "$GITHUB_ENV"
           else
             cp target/${{ matrix.target }}/release/scruff "$name/"
-            cp LICENSE "$name/"
             tar czf "$name.tar.gz" "$name"
-            echo "ASSET=$name.tar.gz" >> "$GITHUB_ENV"
           fi
 
       - uses: actions/upload-artifact@v7
         with:
           name: scruff-${{ matrix.name }}
-          path: ${{ env.ASSET }}
+          path: |
+            scruff-${{ matrix.name }}-*.tar.gz
+            scruff-${{ matrix.name }}-*.zip
           if-no-files-found: error
 
   build-macos:
