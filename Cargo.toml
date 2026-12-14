@@ -1,6 +1,6 @@
 [package]
 name = "scruff"
-version = "0.4.5"
+version = "0.4.6"
 edition = "2024"
 description = "Scala code formatter"
 license = "MIT"
@@ -22,7 +22,7 @@ similar = "2.7"
 text-size = "1.1.1"
 toml = { version = "1.1.8", default-features = false, features = ["parse", "serde"] }
 tree-sitter = "0.27.1"
-tree-sitter-scala = "0.26.14"
+tree-sitter-scala = "0.26.15"
 
 [profile.release]
 strip = true
